@@ -44,8 +44,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 },
                 headers=headers,
             )
-        
+
+        start_time=time.perf_counter()
         response = await call_next(request)
+        latency_ms=(time.perf_counter()-start_time)*1000
+        # add latency header for debugging
+        response.headers["X-Process-Time-Ms"]=f"{latency_ms:.2f}"
+         # Add ratelimit headers
         for key_name, value in headers.items():
             response.headers[key_name]=value
         return response

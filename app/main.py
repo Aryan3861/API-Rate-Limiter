@@ -12,6 +12,9 @@ async def lifespan(app:FastAPI):
 
 app=FastAPI(title=settings.app_name,version="1.2.0",lifespan=lifespan)
 
+from prometheus_fastapi_instrumentator import Instrumentator
+Instrumentator().instrument(app).expose(app)
+
 app.add_middleware(
     RateLimitMiddleware,
     redis_getter=get_redis,
